@@ -1,0 +1,5 @@
+.venv
+Pipfile.lock
+config/app_config.yaml
+tests/test.json
+test_connection.py

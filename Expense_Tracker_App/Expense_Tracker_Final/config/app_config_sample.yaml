@@ -1,0 +1,18 @@
+# YAML Configuration Sample File for Expenses App
+meta:
+  app_name: Expenses
+  developer: Rick Miller
+  version: 1.0b
+db:
+  connection:
+    host: 127.0.0.1
+    port: 3306
+    database: employee_training
+    user: ODBC
+    password: ""
+  pool:
+    pool_name: expenses_db_bool
+    pool_size: 5
+    pool_reset_session: True
+    connection_timeout: 5  # Seconds
+    autocommit: False
