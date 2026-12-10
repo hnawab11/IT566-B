@@ -6,11 +6,19 @@ from argparse import ArgumentParser
 
 
 class file_manager():
-    def __init__(self, config_file_name:str, expense_file_name:str):
-        self._config_file_name = config_file_name
+
+    def __init__(self):
+        self._expense_file_name = ""
+        self._config_file_name = ""
+
+    def set_expense_filename(self, expense_file_name:str):
         self._expense_file_name = expense_file_name
 
 
+    def set_config_filename(self, config_file_name:str):
+        self._config_file_name = config_file_name
+
+    
     def load_expense_file(self):
         with open(self._expense_file_name, "r") as f:
             return json.load(f)

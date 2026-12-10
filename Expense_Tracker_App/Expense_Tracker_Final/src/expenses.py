@@ -17,4 +17,4 @@ class expenses:
         return self._category
     
     def __str__(self) -> str:
-        return f'{self.datetime_object} {self.expense} {self.category}'
+        return f'{self._datetime_object} {self._expense} {self._category}'
