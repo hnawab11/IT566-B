@@ -11,11 +11,14 @@ def main():
 		config = None
 		with open(args.configfile, 'r') as f:
 			config = yaml.load(f.read(), Loader=yaml.SafeLoader)
-			print(f'{config}')
+			# print(f'{config}')
 
 		#------- TEMPORARY TEST ---------
 		db = MySQLPersistenceWrapper(config=config)
-		print(f'{db.get_all_expenses()}')
+		# print(f'{db.get_all_expenses()}')
+		tt = db.get_all_expenses()
+		for line in tt:
+			print(line)
 		 
 
 

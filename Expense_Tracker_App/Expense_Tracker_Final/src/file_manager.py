@@ -29,13 +29,16 @@ class file_manager():
             json.dump(expense_entries, f, indent=4)
 
 
-    def load_config_file(self, args):
-        if args.configfile:
+    def load_config_file(self):
+        if self._config_file_name:
+            # print(self._config_file_name)
             config = None
-            with open(args.configfile, 'r') as f:
+            with open(self._config_file_name, 'r') as f:
                 config = yaml.load(f.read(), Loader=yaml.SafeLoader)
                 # print(f'{config}')
                 return config
+            
+            
 
     def __str__(self) -> str:
         return f'{self._config_file_name} {self._expense_file_name}'

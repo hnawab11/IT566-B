@@ -16,15 +16,29 @@ class MySQLPersistenceWrapper():
             autocommit=self._db_config["pool"]["autocommit"],
             host=self._db_config["connection"]["host"],
             port=self._db_config["connection"]["port"],
-            # database=self._db_config["connection"]["database"],
+            database=self._db_config["connection"]["database"],
             user=self._db_config["connection"]["user"],
             password=self._db_config["connection"]["password"]
         )
+        self._category = ""
+        self._SELECT_ALL_EXPENSES = f'SELECT transaction_id, DATE_FORMAT(transaction_date, "%Y-%m-%d"), TIME_FORMAT(transaction_time,"%H:%i"), expenses.category_id, CONCAT("$", FORMAT(transaction_amount,2)) ' \
+                                    f'FROM expenses, categories WHERE expenses.category_id = categories.category_id' 
 
-        self._SELECT_ALL_EXPENSES = f'SHOW DATABASES'
-        # f'SELECT expenses.id, date, category, amount ' \
-                                    # f'FROM expenses, categories'
+        self._SELECT_ALL_EXPENSES_BY_CATEGORY = f'SELECT DATE_FORMAT(transaction_date, "%Y-%m-%d"), TIME_FORMAT(transaction_time,"%H:%i"), CONCAT("$", FORMAT(transaction_amount,2)),categories.category_name ' \
+                                    f'FROM expenses, categories WHERE expenses.category_id = categories.category_id AND categories.category_name = '
+        
+        self._SELECT_ALL_EXPENSES_BY_DATE = f'SELECT DATE_FORMAT(transaction_date, "%Y-%m-%d"), TIME_FORMAT(transaction_time,"%H:%i"), CONCAT("$", FORMAT(transaction_amount,2)),categories.category_name ' \
+                                    f'FROM expenses, categories WHERE expenses.category_id = categories.category_id AND expenses.transaction_date = '
 
+        self._SELECT_ALL_EXPENSES_BY_DATE_RANGE = f'SELECT DATE_FORMAT(transaction_date, "%Y-%m-%d"), TIME_FORMAT(transaction_time,"%H:%i"), CONCAT("$", FORMAT(transaction_amount,2)),categories.category_name ' \
+                                    f'FROM expenses, categories WHERE expenses.category_id = categories.category_id AND (expenses.transaction_date < '
+
+        self._SELECT_ALL_EXPENSES_BY_DATE_RANGE_AND_CATEGORY = f'SELECT DATE_FORMAT(transaction_date, "%Y-%m-%d"), TIME_FORMAT(transaction_time,"%H:%i"), CONCAT("$", FORMAT(transaction_amount,2)),categories.category_name ' \
+                                    f'FROM expenses, categories WHERE expenses.category_id = categories.category_id AND (expenses.transaction_date < '
+
+        #self._INSERT_ALL_EXPENSES = f'INSERT INTO expenses ()'
+
+        self._INSERT_CATEGORY = f'INSERT INTO categories (category_name) VALUES ('
 
 
     def get_all_expenses(self):
@@ -33,7 +47,90 @@ class MySQLPersistenceWrapper():
                 with connection.cursor(prepared=True) as cursor:
                     cursor.execute(self._SELECT_ALL_EXPENSES)
                     return cursor.fetchall()
-
-
             except Exception as e:
+                print(f'Problem accessing database: {e}')
+
+
+    def get_all_expenses_by_category(self):
+        with self._db_pool.get_connection() as connection:
+            try:
+                with connection.cursor(prepared=True) as cursor:
+                    self._category = "Groceries"
+                    cursor.execute(self._SELECT_ALL_EXPENSES_BY_CATEGORY+'"' + self._category + '"')
+                    return cursor.fetchall()
+            except Exception as e:
+                print(f'Problem accessing database: {e}')
+
+
+    def get_all_expenses_by_date(self):
+        with self._db_pool.get_connection() as connection:
+            try:
+                with connection.cursor(prepared=True) as cursor:
+                    self._date = "2026-12-08"
+                    cursor.execute(self._SELECT_ALL_EXPENSES_BY_DATE+'"' + self._date + '"')
+                    return cursor.fetchall()
+            except Exception as e:
+                print(f'Problem accessing database: {e}')
+
+
+    def get_all_expenses_by_date_range(self):
+        with self._db_pool.get_connection() as connection:
+            try:
+                with connection.cursor(prepared=True) as cursor:
+                    self._start_date = "2026-01-01"
+                    self._end_date = "2026-12-05"
+                    cursor.execute(self._SELECT_ALL_EXPENSES_BY_DATE_RANGE+'"' + self._end_date + '"' + " AND expenses.transaction_date > " + '"' + self._start_date + '"' + ")")
+                    # print(self._SELECT_ALL_EXPENSES_BY_DATE_RANGE+'"' + self._end_date + '"' + " AND expenses.transaction_date > " + '"' + self._start_date + '"' + ")")
+                    return cursor.fetchall()
+            except Exception as e:
+                print(f'Problem accessing database: {e}')
+        
+
+    def get_all_expenses_by_date_range_and_category(self):
+        with self._db_pool.get_connection() as connection:
+            try:
+                with connection.cursor(prepared=True) as cursor:
+                    self._start_date = "2026-01-01"
+                    self._end_date = "2026-12-05"
+                    self._category = "Groceries"
+                    cursor.execute(self._SELECT_ALL_EXPENSES_BY_DATE_RANGE+'"' + self._end_date + '"' + " AND expenses.transaction_date > " + '"' + self._start_date + '"' + ") AND categories.category_name = " + '"' + self._category + '"')
+                    # print(self._SELECT_ALL_EXPENSES_BY_DATE_RANGE+'"' + self._end_date + '"' + " AND expenses.transaction_date > " + '"' + self._start_date + '"' + ")")
+                    return cursor.fetchall()
+            except Exception as e:
+                print(f'Problem accessing database: {e}')
+            
+
+    def insert_new_category(self):
+        with self._db_pool.get_connection() as connection:
+            try:
+                with connection.cursor(prepared=True) as cursor:
+                    self._category = "meat"
+                    # print(self._INSERT_CATEGORY+"'" + self._category + "')")
+                    # query = "INSERT INTO categories (category_name) VALUES (%s)"
+                    # cursor.execute(query, ("Laundry",))
+                    # connection.commit()
+                    # cursor.execute("INSERT INTO categories (category_name) VALUES ('baqwaas')")
+                    cursor.execute(self._INSERT_CATEGORY +"'" + self._category + "')")
+                    print(self._INSERT_CATEGORY +"'" + self._category + "')")
+                    connection.commit()
+                    # return cursor.fetchall()
+                    
+            except Exception as e:
+                connection.rollback()
+                print(f'Problem accessing database: {e}')
+
+    def insert_expense(self,date,time,amount,category_id):
+        with self._db_pool.get_connection() as connection:
+            try:
+                with connection.cursor(prepared=True) as cursor:
+                    self.date = date
+                    self.time = time
+                    self.amount = str(amount)
+                    self.category_id = str(category_id)
+                    # cursor.execute("INSERT INTO expenses (transaction_date, transaction_time,transaction_amount, category_id) VALUES (" + "'" + date + "'",time,amount,category_id)")
+                    cursor.execute("INSERT INTO expenses (transaction_date, transaction_time,transaction_amount, category_id) VALUES (" + "'" + date + "'," + "'" + time + "'," + "'" + self.amount + "'," + "'" + self.category_id + "')")
+                    connection.commit()
+                    
+            except Exception as e:
+                connection.rollback()
                 print(f'Problem accessing database: {e}')
