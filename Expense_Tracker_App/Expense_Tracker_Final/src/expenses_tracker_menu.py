@@ -39,6 +39,7 @@ class expenses_tracker_menu():
                             failure = False
                             try:
                                 self.load_expense_file(filename)
+                                print(self.expenses_dictionary_string)
                                 self.parse_dictionary_into_datetime_dictionary()
                                 # print(self.expenses_dictionary)
                                 print(f"Expense tracker file has been loaded\nExpense Tracker Options Menu")
@@ -92,12 +93,16 @@ class expenses_tracker_menu():
                                 category_entry = input("enter category for this expense\n")
                                 expense_obj = expenses(datetime_key_object,float(expense_entry),category_entry)
                                 self.add_expense_entry(expense_obj)
+                                print("expense_dictionary after adding after again in main:\n",self.expenses_dictionary)
+
                             case "save":
                                 self.sort_datetime_dictionary()
-                                print(self.expenses_dictionary)
-                                # self.parse_datetime_dictionary_to_string_dictionary()
-                                print(self.expenses_dictionary_string)
-                                # self.save_expense_file(filename)
+                                print("sorted expense dictionary in main:\n", self.expenses_dictionary)
+
+                                # print(self.expenses_dictionary)
+                                self.parse_datetime_dictionary_to_string_dictionary()
+                                # print(self.expenses_dictionary_string)
+                                self.save_expense_file(filename)
                             case "search":
                                 search_datetime = input(
                                     "Enter search date in YYYYMMDD format. i.e 20200130\n"
@@ -167,6 +172,7 @@ class expenses_tracker_menu():
                                     )
                                     category_entry = input("enter category\n")
                                     self.filter_by_date_range_and_category(filter_start_date_object,filter_end_date_object,category_entry)
+                                    self.print_expense_dict_string(self.filter_results)
                                 if self.filter_results != {}:
                                     # self.print_expense_dict_string()
                                     print(self.output)
@@ -179,12 +185,13 @@ class expenses_tracker_menu():
                                 print("Error. Please select add, load, search, print")
                         user_expense_tracker_menu_choice = input(
                             "Continue in user diary menu? [YES] [NO] \n"   
-                        )
-                        
+                        )       
                 case _:
                     print(
                         "Error. Please select create, load, or yes to continue. Type anything else to exit"
                     )
+            self.expenses_dictionary_string = {}
+            self.expenses_dictionary = {}
             user_choice = input("Continue in main menu? [YES] [NO]\n")
 
     def load_config_file(self, filename:str):
@@ -250,24 +257,34 @@ class expenses_tracker_menu():
         self.output = "|   Date  |  Time | Expense | Category\n"
         self.total = 0
         if expense_dictionary == {}:
+            print("expense dict arg is empty")
             for line in self.expenses_dictionary:
                 self.output += f'{line.strftime("%Y-%m-%d %I:%M%p")} ${self.expenses_dictionary[line][0]} {self.expenses_dictionary[line][1]}\n'
                 self.total += self.expenses_dictionary[line][0]
         else:
+            print("expense dict arg sent it")
             for line in expense_dictionary:
                 self.output += f'{line.strftime("%Y-%m-%d %I:%M%p")} ${expense_dictionary[line][0]} {expense_dictionary[line][1]}\n'
                 self.total += expense_dictionary[line][0]
-                
+
+        print("string dict:\n",self.expenses_dictionary_string)
+        
         self.output += f"Total: ${round(self.total,2)}"
         
         
         
 
     def parse_datetime_dictionary_to_string_dictionary(self):
+        self.expenses_dictionary_string = {}
         for line in self.expenses_dictionary:
+            print(self.expenses_dictionary[line])
             self.expenses_dictionary_string[
                 line.strftime("%Y-%m-%d %I:%M%p")
+                # print(line.strftime("%Y-%m-%d %I:%M%p"))
+                # print(self.expenses_dictionary)
             ] = self.expenses_dictionary[line]
+            print(self.expenses_dictionary_string[line.strftime("%Y-%m-%d %I:%M%p")])
+        print("supposedly parsed sorted expense dictionary string\n",self.expenses_dictionary_string)
 
 
     def parse_dictionary_into_datetime_dictionary(self):
@@ -279,10 +296,12 @@ class expenses_tracker_menu():
 
     def add_expense_entry(self, expense_object:expenses):
         self.expenses_dictionary[expense_object.get_datetime_object()] = [expense_object.get_expense(),expense_object.get_category()]
+        print("expense_dictionary after adding:\n",self.expenses_dictionary)
 
 
     def sort_datetime_dictionary(self):
         self.expenses_dictionary = dict(sorted(self.expenses_dictionary.items(), reverse = False))
+        print("sorted expense dictionary:\n", self.expenses_dictionary)
 
 
     def search_datetime_dictionary(self,search_datetime_date):
