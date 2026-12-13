@@ -102,7 +102,13 @@ class expenses_tracker_menu():
                                 # print(self.expenses_dictionary)
                                 self.parse_datetime_dictionary_to_string_dictionary()
                                 # print(self.expenses_dictionary_string)
-                                self.save_expense_file(filename)
+                                save_choice = input("Save to [FILE] or [DATABASE]?\n") or "file"
+                                if save_choice == "file":
+                                    self.save_expense_file(filename)
+                                elif save_choice == "database":
+                                    self.perform_database_operation("print expenses by category")
+
+                                    
                             case "search":
                                 search_datetime = input(
                                     "Enter search date in YYYYMMDD format. i.e 20200130\n"
@@ -201,13 +207,15 @@ class expenses_tracker_menu():
 
 
     def perform_database_operation(self, operation:str):
+        self.load_config_file("config/app_config_sample.yaml")
+        
         db = MySQLPersistenceWrapper(config=self.config)
         if operation == "print all expenses":
             self.db_output = db.get_all_expenses()
             for line in self.db_output:
                 print(line)
         elif operation == "print expenses by category":
-            self.db_output = db.get_all_expenses_by_category()
+            self.db_output = db.get_all_expenses_by_category(input("Enter category:\n"))
             for line in self.db_output:
                 print(line)
         elif operation == "print expenses from date":
@@ -225,7 +233,8 @@ class expenses_tracker_menu():
         elif operation == "insert category":
             self.db_output = db.insert_new_category()
         elif operation == "insert expense":
-            self.db_output = db.insert_expense("2025-12-30","9:30",50,3)
+            self.db_output = db.insert_expense("2025-09-11","3:30",200,5)
+        
             
     def create_expense_file(self, filename:str):
         if ".json" not in filename:

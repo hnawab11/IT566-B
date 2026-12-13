@@ -16,7 +16,8 @@ def main():
 		#------- TEMPORARY TEST ---------
 		db = MySQLPersistenceWrapper(config=config)
 		# print(f'{db.get_all_expenses()}')
-		tt = db.get_all_expenses()
+		tt = db.check_category_existence("kuthameat")
+		# print(tt)
 		for line in tt:
 			print(line)
 		 
